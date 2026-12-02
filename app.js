@@ -26,3 +26,5 @@ $('entry').onsubmit=run(async e=>{if(!canWrite())throw Error('Sem permissão');c
 $('newAthlete').onsubmit=run(async e=>{if(!admin)throw Error('Sem permissão');const f=new FormData(e.target);check(await db.from('athletes').insert({name:String(f.get('name')).trim(),height_cm:Number(f.get('height_cm'))}));e.target.reset();await loadAthletes();status('Atleta criado.')});
 window.addEventListener('resize',()=>{if(!$('app').hidden)draw(records.filter(r=>r.metric===$('metric').value))});
 run(async()=>{const {session}=check(await db.auth.getSession());await boot(session)})();
+
+$('signupForm').onsubmit=run(async e=>{const f=new FormData(e.target);const data=check(await db.auth.signUp({email:String(f.get('email')).trim(),password:String(f.get('password')),options:{data:{full_name:String(f.get('name')).trim()},emailRedirectTo:location.origin+location.pathname}}));if(data.session)check(await db.auth.signOut());reset();e.target.reset();status('Pedido de registo recebido. Confirma o email, se solicitado, e aguarda a aprovação do administrador antes de entrar.');});
